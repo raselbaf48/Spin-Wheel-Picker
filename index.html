@@ -212,7 +212,7 @@ function spinOnce(){
       const x=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-x,4);
       rotation=start+(end-start)*ease;draw();const segIdx=Math.floor(rotation/seg);if(segIdx!==lastSeg){lastSeg=segIdx;tickSound();}
       if(x<1)requestAnimationFrame(frame);
-      else{rotation=end%(2*Math.PI);draw();spinning=false;$("spinBtn").disabled=false;$("spinBtn").classList.remove("spinning");resolve(p[winIdx]);}
+      else{rotation=end%(2*Math.PI);draw();spinning=false;$("spinBtn").disabled=false;resolve(p[winIdx]);}
     }
     requestAnimationFrame(frame);
   });
@@ -231,7 +231,7 @@ async function pickSession(count){
     draw();renderItems();
     if(k<total-1)await new Promise(r=>setTimeout(r,650));
   }
-  renderPicked();
+  renderPicked();$("spinBtn").classList.remove("spinning");
   $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
   if(state.picked.length){winSound();
     $("congratsWinner").textContent=state.picked.map(i=>state.items[i]).join(" · ");
