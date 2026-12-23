@@ -15,35 +15,39 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 h1{margin:10px 0 2px;font-size:30px;letter-spacing:.2px;text-align:center}
 .sub{opacity:.82;margin:0 0 18px;font-size:14px;text-align:center}
 .grid{display:flex;flex-direction:column;gap:18px}
-.topgrid{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;align-items:start}
-@media(max-width:860px){.topgrid{grid-template-columns:1fr}}
+.topgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tabbtn{width:100%;padding:16px;font-size:17px}
+.window{background:linear-gradient(160deg,#334155,#0f172a);border:1px solid rgba(148,163,184,.35);border-radius:22px;padding:20px;width:100%;max-width:760px;max-height:86vh;overflow:auto;box-shadow:0 34px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.16);animation:pop .3s ease}
+
 table.hist{width:100%;border-collapse:collapse;font-size:13px}
 table.hist th,table.hist td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;vertical-align:top}
 table.hist th{opacity:.85;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
 
-.card{background:rgba(30,41,59,.72);border:1px solid rgba(148,163,184,.22);border-radius:20px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card{background:linear-gradient(160deg,rgba(51,65,85,.85),rgba(15,23,42,.92));border:1px solid rgba(148,163,184,.28);border-radius:22px;padding:20px;box-shadow:0 24px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.35);transform:perspective(1100px) rotateX(1.2deg)}
 .wheelbox{position:relative;width:min(88vw,520px);aspect-ratio:1;margin:6px auto}
-canvas#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+canvas#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 26px 26px rgba(0,0,0,.6)) drop-shadow(0 6px 0 rgba(0,0,0,.45))}
 .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #c9a227;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));z-index:3}
-.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:#f8fafc;color:#0f172a;font-weight:800;border:6px solid #c9a227;cursor:pointer;font-size:17px;z-index:3;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#cbd5e1 70%,#94a3b8);color:#0f172a;font-weight:900;border:6px solid #c9a227;cursor:pointer;font-size:17px;z-index:3;box-shadow:0 10px 0 #7a5f10,0 22px 34px rgba(0,0,0,.55),inset 0 2px 3px #fff}
+.hub:active{transform:translate(-50%,calc(-50% + 6px));box-shadow:0 3px 0 #7a5f10,0 12px 20px rgba(0,0,0,.5)}
 .hub:disabled{opacity:.6;cursor:wait}
 .result{min-height:54px;text-align:center;font-size:22px;font-weight:800;margin:12px 4px 4px;color:#c9a227}
 .result small{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin-top:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button.btn{background:#c9a227;color:#1c1917;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;font-size:15px}
-button.btn.secondary{background:rgba(255,255,255,.14);color:#eafff5;border:1px solid rgba(255,255,255,.25)}
+button.btn{background:linear-gradient(180deg,#e3bc3a,#b8911f);color:#1c1917;border:0;border-radius:14px;padding:11px 16px;font-weight:800;cursor:pointer;font-size:15px;box-shadow:0 5px 0 #7a5f10,0 12px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .08s,box-shadow .08s}
+button.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #7a5f10,0 6px 12px rgba(0,0,0,.4)}
+button.btn.secondary{background:linear-gradient(180deg,#475569,#334155);color:#f1f5f9;border:1px solid rgba(148,163,184,.4);box-shadow:0 5px 0 #1e293b,0 12px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
 button.btn:disabled{opacity:.5;cursor:not-allowed}
 label{font-size:13px;font-weight:700;opacity:.92}
 input[type=number]{width:74px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font-size:16px;text-align:center}
 #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.itemrow{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:8px 10px}
+.itemrow{display:flex;gap:8px;align-items:center;background:linear-gradient(160deg,rgba(71,85,105,.6),rgba(15,23,42,.7));border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:8px 10px;box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
 .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.7)}
 .itemrow input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font-size:15px;min-width:0}
 .itemrow input.picked{opacity:.45;text-decoration:line-through}
 .del{background:rgba(255,90,90,.18);color:#ffb3b3;border:1px solid rgba(255,120,120,.4);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:16px;flex:0 0 auto}
 h2{margin:2px 0 10px;font-size:18px}
 .pickedlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{background:#c9a227;color:#1c1917;font-weight:800;border-radius:999px;padding:6px 12px;font-size:14px}
+.chip{background:linear-gradient(180deg,#e3bc3a,#b8911f);color:#1c1917;font-weight:800;border-radius:999px;padding:7px 13px;font-size:14px;box-shadow:0 4px 0 #7a5f10,0 8px 14px rgba(0,0,0,.35)}
 .muted{opacity:.75;font-size:13px}
 .install{margin-top:16px;text-align:center}
 .install a{display:inline-block;background:#f8fafc;color:#0f172a;font-weight:800;text-decoration:none;border-radius:12px;padding:12px 18px}
@@ -65,23 +69,8 @@ footer a{color:#cbd5e1}
   <p class="sub">Toss-এর মতো spin করে pick করুন — item-এর নাম আর কয়টা pick করবেন, দুটোই change করা যাবে।</p>
   <div class="grid">
   <div class="topgrid">
-    <div class="card">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Item List</h2><button class="btn secondary" id="toggleItems">Unhide</button></div>
-      <div id="itemsBody" class="hide" style="margin-top:14px">
-      <div id="items"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" id="addBtn">+ Item Add</button>
-        <button class="btn secondary" id="shuffleBtn">Shuffle</button>
-      </div>
-      <p class="muted">নাম edit করলেই wheel update হবে। Pick করা item এই session-এ wheel থেকে বাদ যাবে, Reset চাপলে সব ফিরে আসবে। Item list এই device-এ save থাকে।</p>
-      </div>
-    </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">History</h2><button class="btn secondary" id="clearHistory">Clear</button></div>
-      <div style="overflow-x:auto;margin-top:10px">
-      <table class="hist"><thead><tr><th>Ser No</th><th>Time</th><th>Result</th><th>Items</th></tr></thead><tbody id="historyBody"></tbody></table>
-      </div>
-    </div>
+    <button class="btn secondary tabbtn" id="openItems">Item List</button>
+    <button class="btn secondary tabbtn" id="openHistory">History</button>
   </div>
     <div class="card">
       <div class="wheelbox">
@@ -108,6 +97,27 @@ footer a{color:#cbd5e1}
   </div>
   <footer>Spin Wheel Picker · <a href="/privacy.html">Privacy</a> · <a href="/delete-account.html">Delete Account</a></footer>
 </div>
+<div class="overlay hide" id="itemsOverlay"><div class="window">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Item List</h2><button class="btn secondary" data-close="itemsOverlay">Close</button></div>
+      <div id="itemsBody" style="margin-top:14px">
+      <div id="items"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="addBtn">+ Item Add</button>
+        <button class="btn secondary" id="shuffleBtn">Shuffle</button>
+      </div>
+      <p class="muted">নাম edit করলেই wheel update হবে। Pick করা item এই session-এ wheel থেকে বাদ যাবে, Reset চাপলে সব ফিরে আসবে। Item list এই device-এ save থাকে।</p>
+      </div>
+    </div>
+</div></div>
+<div class="overlay hide" id="historyOverlay"><div class="window">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">History</h2><span class="row"><button class="btn secondary" id="clearHistory">Clear</button><button class="btn secondary" data-close="historyOverlay">Close</button></span></div>
+      <div style="overflow-x:auto;margin-top:10px">
+      <table class="hist"><thead><tr><th>Ser No</th><th>Date</th><th>Result</th><th>Items</th></tr></thead><tbody id="historyBody"></tbody></table>
+      </div>
+    </div>
+</div></div>
 <div class="overlay hide" id="congratsOverlay">
   <div class="popup">
     <div class="trophy">🏆</div>
@@ -233,8 +243,11 @@ async function pickSession(count){
 $("congratsOk").onclick=()=>$("congratsOverlay").classList.add("hide");
 $("congratsOverlay").addEventListener("click",e=>{if(e.target.id==="congratsOverlay")e.target.classList.add("hide");});
 $("clearHistory").onclick=()=>{if(confirm("History clear করবেন?")){history=[];saveHistory();renderHistory();}};
-$("toggleItems").onclick=()=>{const b=$("itemsBody"),hidden=b.classList.toggle("hide");$("toggleItems").textContent=hidden?"Unhide":"Hide";};
-$("spinBtn").onclick=()=>pickSession(1);
+$("openItems").onclick=()=>$("itemsOverlay").classList.remove("hide");
+$("openHistory").onclick=()=>{renderHistory();$("historyOverlay").classList.remove("hide");};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add("hide"));
+["itemsOverlay","historyOverlay"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)e.target.classList.add("hide");}));
+$("spinBtn").onclick=()=>pickSession(parseInt($("pickCount").value)||1);
 $("spinAllBtn").onclick=()=>pickSession(parseInt($("pickCount").value)||1);
 $("resetBtn").onclick=()=>{state.picked=[];rotation=0;$("result").textContent="Spin করতে SPIN চাপুন";renderAll();};
 $("addBtn").onclick=()=>{state.items.push("Item "+(state.items.length+1));save();renderAll();
