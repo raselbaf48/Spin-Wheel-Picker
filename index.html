@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Spin Wheel Picker</title>
+<meta name="theme-color" content="#0b3d2e"/>
+<link rel="manifest" href="/manifest.json?v=1"/>
+<link rel="icon" href="/favicon.png"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#06231b,#0b3d2e 55%,#0e5a41);color:#eafff5;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 40px}
+h1{margin:4px 0 2px;font-size:28px;letter-spacing:.3px}
+.sub{opacity:.85;margin:0 0 16px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;backdrop-filter:blur(6px)}
+.wheelbox{position:relative;width:min(88vw,520px);aspect-ratio:1;margin:6px auto}
+canvas#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #ffd166;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));z-index:3}
+.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:#fff;color:#0b3d2e;font-weight:800;border:6px solid #ffd166;cursor:pointer;font-size:17px;z-index:3;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.hub:disabled{opacity:.6;cursor:wait}
+.result{min-height:54px;text-align:center;font-size:22px;font-weight:800;margin:12px 4px 4px;color:#ffd166}
+.result small{display:block;font-size:13px;font-weight:600;color:#c9f5df;margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.btn{background:#ffd166;color:#17301f;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;font-size:15px}
+button.btn.secondary{background:rgba(255,255,255,.14);color:#eafff5;border:1px solid rgba(255,255,255,.25)}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+label{font-size:13px;font-weight:700;opacity:.92}
+input[type=number]{width:74px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font-size:16px;text-align:center}
+.itemrow{display:flex;gap:8px;margin:8px 0;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.7)}
+.itemrow input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font-size:15px;min-width:0}
+.itemrow input.picked{opacity:.45;text-decoration:line-through}
+.del{background:rgba(255,90,90,.18);color:#ffb3b3;border:1px solid rgba(255,120,120,.4);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:16px;flex:0 0 auto}
+h2{margin:2px 0 10px;font-size:18px}
+.pickedlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:#ffd166;color:#17301f;font-weight:800;border-radius:999px;padding:6px 12px;font-size:14px}
+.muted{opacity:.75;font-size:13px}
+.install{margin-top:16px;text-align:center}
+.install a{display:inline-block;background:#fff;color:#0b3d2e;font-weight:800;text-decoration:none;border-radius:12px;padding:12px 18px}
+.install p{font-size:12px;opacity:.8;margin:7px 0 0}
+.hide{display:none!important}
+footer{text-align:center;opacity:.65;font-size:12px;margin-top:22px}
+footer a{color:#c9f5df}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎡 Spin Wheel Picker</h1>
+  <p class="sub">Toss-এর মতো spin করে pick করুন — item-এর নাম আর কয়টা pick করবেন, দুটোই change করা যাবে।</p>
+  <div class="grid">
+    <div class="card">
+      <div class="wheelbox">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="1040" height="1040"></canvas>
+        <button class="hub" id="spinBtn">SPIN</button>
+      </div>
+      <div class="result" id="result">Spin করতে SPIN চাপুন</div>
+      <div class="row" style="justify-content:center">
+        <label for="pickCount">কয়টা pick করবেন?</label>
+        <input type="number" id="pickCount" min="1" value="1"/>
+        <button class="btn" id="spinAllBtn">Spin &amp; Pick</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+      </div>
+      <div id="pickedBox" class="hide">
+        <h2 style="margin-top:16px">✅ Picked</h2>
+        <div class="pickedlist" id="pickedList"></div>
+      </div>
+      <div class="install hide" id="installBox">
+        <a id="installLink" href="#">Install App</a>
+        <p>Install চাপলে download শুরু হবে, download শেষ হলে notification/setup-এ tap করে install করুন।</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Item List</h2>
+      <div id="items"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="addBtn">+ Item Add</button>
+        <button class="btn secondary" id="shuffleBtn">Shuffle</button>
+      </div>
+      <p class="muted">নাম edit করলেই wheel update হবে। Pick করা item এই session-এ wheel থেকে বাদ যাবে, Reset চাপলে সব ফিরে আসবে। Item list এই device-এ save থাকে।</p>
+    </div>
+  </div>
+  <footer>Spin Wheel Picker · <a href="/privacy.html">Privacy</a> · <a href="/delete-account.html">Delete Account</a></footer>
+</div>
+<script>
+const COLORS=["#ef476f","#ffd166","#06d6a0","#118ab2","#9b5de5","#f15bb5","#00bbf9","#fee440","#43aa8b","#f3722c","#577590","#90be6d","#e63946","#2a9d8f","#e9c46a","#6d597a"];
+const KEY="spin_wheel_picker_v1";
+let state=load();
+let rotation=0, spinning=false;
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&s.items.length>=2)return{items:s.items,pickCount:Math.max(1,s.pickCount||1),picked:[]};}
+  catch(e){}
+  return{items:["Item 1","Item 2","Item 3","Item 4","Item 5","Item 6"],pickCount:1,picked:[]};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify({items:state.items,pickCount:state.pickCount}));}
+const $=id=>document.getElementById(id);
+const canvas=$("wheel"),ctx=canvas.getContext("2d");
+function pool(){return state.items.map((name,i)=>({name,i})).filter(x=>!state.picked.includes(x.i)&&x.name.trim()!=="");}
+function draw(){
+  const p=pool(),n=Math.max(p.length,1),cx=520,cy=520,r=500,seg=2*Math.PI/n;
+  ctx.clearRect(0,0,1040,1040);
+  ctx.beginPath();ctx.arc(cx,cy,r+8,0,2*Math.PI);ctx.fillStyle="#ffffff";ctx.fill();
+  p.forEach((item,k)=>{
+    const a0=rotation+k*seg-Math.PI/2,a1=a0+seg;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a0,a1);ctx.closePath();
+    ctx.fillStyle=COLORS[item.i%COLORS.length];ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=4;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(a0+seg/2);
+    ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="800 44px system-ui,sans-serif";
+    ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=6;
+    let label=item.name.trim();if(label.length>16)label=label.slice(0,15)+"…";
+    ctx.fillText(label,r-34,15);ctx.restore();
+  });
+  if(p.length===0){ctx.fillStyle="#0b3d2e";ctx.font="800 52px system-ui";ctx.textAlign="center";ctx.fillText("All Picked!",cx,cy);}
+}
+function renderItems(){
+  const box=$("items");box.innerHTML="";
+  state.items.forEach((name,i)=>{
+    const row=document.createElement("div");row.className="itemrow";
+    const dot=document.createElement("span");dot.className="dot";dot.style.background=COLORS[i%COLORS.length];
+    const input=document.createElement("input");input.value=name;input.placeholder="Item name";
+    if(state.picked.includes(i))input.className="picked";
+    input.addEventListener("input",()=>{state.items[i]=input.value;save();draw();});
+    const del=document.createElement("button");del.className="del";del.textContent="✕";del.title="Remove";
+    del.onclick=()=>{if(state.items.length<=2)return alert("কমপক্ষে ২টা item থাকতে হবে।");
+      state.items.splice(i,1);state.picked=state.picked.filter(x=>x!==i).map(x=>x>i?x-1:x);
+      clampPick();save();renderAll();};
+    row.append(dot,input,del);box.appendChild(row);
+  });
+}
+function renderPicked(){
+  $("pickedBox").classList.toggle("hide",state.picked.length===0);
+  $("pickedList").innerHTML=state.picked.map((idx,k)=>`<span class="chip">${k+1}. ${escapeHtml(state.items[idx])}</span>`).join("");
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clampPick(){
+  const max=Math.max(1,pool().length);
+  state.pickCount=Math.min(Math.max(1,parseInt($("pickCount").value)||1),Math.max(1,state.items.length));
+  $("pickCount").value=state.pickCount;$("pickCount").max=state.items.length;
+}
+function renderAll(){renderItems();renderPicked();draw();}
+function spinOnce(){
+  return new Promise(resolve=>{
+    const p=pool();if(p.length===0||spinning)return resolve(null);
+    spinning=true;$("spinBtn").disabled=true;$("spinAllBtn").disabled=true;
+    const n=p.length,seg=2*Math.PI/n;
+    const winIdx=Math.floor(Math.random()*n);
+    // pointer at top (-90deg). Segment k centre angle = rotation + k*seg (in canvas terms after -PI/2 offset), want centre at pointer.
+    const targetCentre=-(winIdx*seg)-seg/2;
+    const turns=(5+Math.floor(Math.random()*3))*2*Math.PI;
+    const start=rotation;
+    let delta=(targetCentre-start)%(2*Math.PI);if(delta<0)delta+=2*Math.PI;
+    const end=start+turns+delta,dur=4200,t0=performance.now();
+    function frame(t){
+      const x=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-x,4);
+      rotation=start+(end-start)*ease;draw();
+      if(x<1)requestAnimationFrame(frame);
+      else{rotation=end%(2*Math.PI);draw();spinning=false;$("spinBtn").disabled=false;$("spinAllBtn").disabled=false;resolve(p[winIdx]);}
+    }
+    requestAnimationFrame(frame);
+  });
+}
+async function pickSession(count){
+  clampPick();save();
+  const total=Math.min(count,pool().length);
+  if(total<=0){$("result").innerHTML="সব item pick হয়ে গেছে<small>আবার খেলতে Reset চাপুন</small>";return;}
+  for(let k=0;k<total;k++){
+    $("result").innerHTML=`Spinning…<small>Pick ${state.picked.length+1} of ${state.picked.length+total-k}</small>`;
+    const winner=await spinOnce();if(!winner)break;
+    state.picked.push(winner.i);
+    $("result").innerHTML=`🎉 ${escapeHtml(winner.name)}<small>Pick ${state.picked.length} সম্পন্ন</small>`;
+    renderAll();
+    if(k<total-1)await new Promise(r=>setTimeout(r,650));
+  }
+  if(state.picked.length>1){
+    $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
+  }
+}
+$("spinBtn").onclick=()=>pickSession(1);
+$("spinAllBtn").onclick=()=>pickSession(parseInt($("pickCount").value)||1);
+$("resetBtn").onclick=()=>{state.picked=[];rotation=0;$("result").textContent="Spin করতে SPIN চাপুন";renderAll();};
+$("addBtn").onclick=()=>{state.items.push("Item "+(state.items.length+1));save();renderAll();
+  const inputs=document.querySelectorAll("#items input");inputs[inputs.length-1].focus();inputs[inputs.length-1].select();};
+$("shuffleBtn").onclick=()=>{for(let i=state.items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.items[i],state.items[j]]=[state.items[j],state.items[i]];}
+  state.picked=[];save();renderAll();};
+$("pickCount").value=state.pickCount;
+$("pickCount").addEventListener("change",()=>{clampPick();save();});
+// Install block (flag variant): shown in browser + installed PWA, hidden in native/Wails/installed-detected/after tap.
+(function(){
+  const FLAG="spinwheel_install_tapped_v1";
+  const isNative=!!(window.SpinWheelDownloader||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()));
+  const isWails=!!window.go;
+  const flagged=localStorage.getItem(FLAG)||document.cookie.includes(FLAG+"=1");
+  if(isNative||isWails||flagged)return;
+  const ua=navigator.userAgent,isAndroid=/Android/i.test(ua),isIOS=/iPhone|iPad|iPod/i.test(ua);
+  const link=$("installLink");
+  if(isAndroid){link.textContent="Install Android App";link.href="/SpinWheel.apk";}
+  else if(isIOS){link.textContent="Install iPhone App";link.href="#";link.onclick=e=>{e.preventDefault();alert("Safari-তে Share → Add to Home Screen চাপুন।");};}
+  else{link.textContent="Install PC App";link.href="/SpinWheel-Setup.exe";}
+  const show=()=>$("installBox").classList.remove("hide");
+  if(navigator.getInstalledRelatedApps){
+    navigator.getInstalledRelatedApps().then(apps=>{if(!apps||apps.length===0)show();}).catch(show);
+  }else show();
+  link.addEventListener("click",()=>{
+    if(isIOS)return;
+    localStorage.setItem(FLAG,"1");
+    document.cookie=FLAG+"=1; max-age=31536000; path=/; SameSite=Lax";
+    setTimeout(()=>$("installBox").classList.add("hide"),400);
+  });
+  if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone){
+    const p=document.createElement("p");
+    p.innerHTML='<a href="#" style="background:none;color:#c9f5df;padding:0;font-size:12px">Already installed the app? Tap to hide this option</a>';
+    p.querySelector("a").onclick=e=>{e.preventDefault();localStorage.setItem(FLAG,"1");
+      document.cookie=FLAG+"=1; max-age=31536000; path=/; SameSite=Lax";$("installBox").classList.add("hide");};
+    $("installBox").appendChild(p);
+  }
+})();
+// In-app update check (native shell)
+(function(){
+  if(!window.SpinWheelDownloader)return;
+  fetch("/app-version.json?t="+Date.now()).then(r=>r.json()).then(v=>{
+    const cur=window.SpinWheelDownloader.getVersionCode?window.SpinWheelDownloader.getVersionCode():1;
+    if(v.versionCode>cur&&confirm("New version available. Update now?")){
+      window.SpinWheelDownloader.downloadAndInstall(v.apkUrl||"/SpinWheel.apk");
+    }
+  }).catch(()=>{});
+})();
+renderAll();
+</script>
+</body>
+</html>

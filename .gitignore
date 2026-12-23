@@ -1,0 +1,7 @@
+dist/
+node_modules/
+android/manual-build/work/
+android/manual-build/*.keystore
+android/manual-build/keystore-password.txt
+android/manual-build/*.apk
+android/app/src/main/res/mipmap-*/
