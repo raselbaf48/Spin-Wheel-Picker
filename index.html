@@ -54,15 +54,6 @@ footer a{color:#c9f5df}
   <p class="sub">Toss-এর মতো spin করে pick করুন — item-এর নাম আর কয়টা pick করবেন, দুটোই change করা যাবে।</p>
   <div class="grid">
     <div class="card">
-      <h2>Item List</h2>
-      <div id="items"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" id="addBtn">+ Item Add</button>
-        <button class="btn secondary" id="shuffleBtn">Shuffle</button>
-      </div>
-      <p class="muted">নাম edit করলেই wheel update হবে। Pick করা item এই session-এ wheel থেকে বাদ যাবে, Reset চাপলে সব ফিরে আসবে। Item list এই device-এ save থাকে।</p>
-    </div>
-    <div class="card">
       <div class="wheelbox">
         <div class="pointer"></div>
         <canvas id="wheel" width="1040" height="1040"></canvas>
@@ -75,13 +66,24 @@ footer a{color:#c9f5df}
         <button class="btn" id="spinAllBtn">Spin &amp; Pick</button>
         <button class="btn secondary" id="resetBtn">Reset</button>
       </div>
-      <div id="pickedBox" class="hide">
-        <h2 style="margin-top:16px">✅ Picked</h2>
+      <div id="pickedBox">
+        <h2 style="margin-top:16px">Result</h2>
         <div class="pickedlist" id="pickedList"></div>
       </div>
       <div class="install hide" id="installBox">
         <a id="installLink" href="#">Install App</a>
         <p>Install চাপলে download শুরু হবে, download শেষ হলে notification/setup-এ tap করে install করুন।</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Item List</h2><button class="btn secondary" id="toggleItems">Unhide</button></div>
+      <div id="itemsBody" class="hide" style="margin-top:14px">
+      <div id="items"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="addBtn">+ Item Add</button>
+        <button class="btn secondary" id="shuffleBtn">Shuffle</button>
+      </div>
+      <p class="muted">নাম edit করলেই wheel update হবে। Pick করা item এই session-এ wheel থেকে বাদ যাবে, Reset চাপলে সব ফিরে আসবে। Item list এই device-এ save থাকে।</p>
       </div>
     </div>
   </div>
@@ -134,8 +136,7 @@ function renderItems(){
   });
 }
 function renderPicked(){
-  $("pickedBox").classList.toggle("hide",state.picked.length===0);
-  $("pickedList").innerHTML=state.picked.map((idx,k)=>`<span class="chip">${k+1}. ${escapeHtml(state.items[idx])}</span>`).join("");
+  $("pickedList").innerHTML=state.picked.length?state.picked.map((idx,k)=>`<span class="chip">${k+1}. ${escapeHtml(state.items[idx])}</span>`).join(""):'<span class="muted">এখনো কোনো result নেই — Spin করুন</span>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function clampPick(){
@@ -181,6 +182,7 @@ async function pickSession(count){
     $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
   }
 }
+$("toggleItems").onclick=()=>{const b=$("itemsBody"),hidden=b.classList.toggle("hide");$("toggleItems").textContent=hidden?"Unhide":"Hide";};
 $("spinBtn").onclick=()=>pickSession(1);
 $("spinAllBtn").onclick=()=>pickSession(parseInt($("pickCount").value)||1);
 $("resetBtn").onclick=()=>{state.picked=[];rotation=0;$("result").textContent="Spin করতে SPIN চাপুন";renderAll();};
