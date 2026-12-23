@@ -26,7 +26,7 @@ table.hist th{opacity:.85;font-size:12px;text-transform:uppercase;letter-spacing
 .card{background:linear-gradient(160deg,rgba(51,65,85,.85),rgba(15,23,42,.92));border:1px solid rgba(148,163,184,.28);border-radius:22px;padding:20px;box-shadow:0 24px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.35);transform:perspective(1100px) rotateX(1.2deg)}
 .wheelbox{position:relative;width:min(88vw,520px);aspect-ratio:1;margin:6px auto}
 canvas#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 26px 26px rgba(0,0,0,.6)) drop-shadow(0 6px 0 rgba(0,0,0,.45))}
-.pointer{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:64px;height:74px;z-index:3;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #c9a227;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));z-index:3}
 .hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:#f8fafc;color:#0f172a;font-weight:900;border:6px solid #c9a227;cursor:pointer;font-size:17px;z-index:3;box-shadow:none;transition:opacity .25s}
 .hub:disabled{cursor:wait}
 .hub.spinning,.hub.spinning:disabled{opacity:0!important;pointer-events:none}
@@ -74,13 +74,7 @@ footer a{color:#cbd5e1}
   </div>
     <div class="card">
       <div class="wheelbox">
-        <div class="pointer"><svg viewBox="0 0 64 74" width="58" height="68" aria-label="3D cursor pointer">
-<defs><linearGradient id="cur" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/>
-</linearGradient></defs>
-<path d="M14 4 L14 58 L27 46 L34 66 L44 62 L37 43 L54 43 Z" fill="url(#cur)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" transform="rotate(180 32 37)"/>
-<path d="M14 4 L14 58 L27 46 L34 66 L44 62 L37 43 L54 43 Z" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2" stroke-linejoin="round" transform="rotate(180 32 37) translate(-1.5 -1.5)"/>
-</svg></div>
+        <div class="pointer"></div>
         <canvas id="wheel" width="1040" height="1040"></canvas>
         <button class="hub" id="spinBtn">SPIN</button>
       </div>
@@ -225,18 +219,23 @@ function spinOnce(){
 async function pickSession(count){
   clampPick();save();
   const total=Math.min(count,pool().length);
+  const sessionItems=pool().map(x=>x.name);
+  const sessionStartPicked=state.picked.length;
   if(total<=0){$("result").innerHTML="সব item pick হয়ে গেছে<small>আবার খেলতে Reset চাপুন</small>";return;}
   for(let k=0;k<total;k++){
     $("result").innerHTML=`Spinning…<small>Pick ${state.picked.length+1} of ${state.picked.length+total-k}</small>`;
-    const spunItems=pool().map(x=>x.name);
     const winner=await spinOnce();if(!winner)break;
-    history.unshift({time:new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}),result:winner.name,items:spunItems});
-    saveHistory();renderHistory();
     state.picked.push(winner.i);
     draw();renderItems();
     if(k<total-1)await new Promise(r=>setTimeout(r,650));
   }
   renderPicked();$("spinBtn").classList.remove("spinning");
+  const sessionResults=state.picked.slice(sessionStartPicked).map(i=>state.items[i]);
+  if(sessionResults.length){
+    const d=new Date(),mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
+    history.unshift({time:`${d.getDate()} ${mon} ${String(d.getFullYear()).slice(2)}`,result:sessionResults.join(", "),items:sessionItems});
+    saveHistory();renderHistory();
+  }
   $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
   if(state.picked.length){winSound();
     $("congratsWinner").textContent=state.picked.map(i=>state.items[i]).join(" · ");
