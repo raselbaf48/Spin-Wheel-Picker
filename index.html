@@ -78,7 +78,6 @@ footer a{color:#cbd5e1}
         <canvas id="wheel" width="1040" height="1040"></canvas>
         <button class="hub" id="spinBtn">SPIN</button>
       </div>
-      <div class="result" id="result">Spin করতে SPIN চাপুন</div>
       <div class="row" style="justify-content:center">
         <label for="pickCount">কয়টা pick করবেন?</label>
         <input type="number" id="pickCount" min="1" value="1"/>
@@ -86,6 +85,7 @@ footer a{color:#cbd5e1}
       </div>
       <div id="pickedBox">
         <h2 style="margin-top:16px">Result</h2>
+        <div class="muted" id="resultStatus">Spin করতে SPIN চাপুন</div>
         <div class="pickedlist" id="pickedList"></div>
       </div>
       <div class="install hide" id="installBox">
@@ -221,9 +221,9 @@ async function pickSession(count){
   const total=Math.min(count,pool().length);
   const sessionItems=pool().map(x=>x.name);
   const sessionStartPicked=state.picked.length;
-  if(total<=0){$("result").innerHTML="সব item pick হয়ে গেছে<small>আবার খেলতে Reset চাপুন</small>";return;}
+  if(total<=0){$("resultStatus").textContent="সব item pick হয়ে গেছে — আবার খেলতে Reset চাপুন";return;}
   for(let k=0;k<total;k++){
-    $("result").innerHTML=`Spinning…<small>Pick ${state.picked.length+1} of ${state.picked.length+total-k}</small>`;
+    $("resultStatus").textContent=`Spinning… Pick ${state.picked.length+1} of ${state.picked.length+total-k}`;
     const winner=await spinOnce();if(!winner)break;
     state.picked.push(winner.i);
     draw();renderItems();
@@ -236,7 +236,7 @@ async function pickSession(count){
     history.unshift({time:`${d.getDate()} ${mon} ${String(d.getFullYear()).slice(2)}`,result:sessionResults.join(", "),items:sessionItems});
     saveHistory();renderHistory();
   }
-  $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
+  $("resultStatus").textContent=`মোট ${state.picked.length}টা pick সম্পন্ন`;
   if(state.picked.length){winSound();
     $("congratsWinner").textContent=state.picked.map(i=>state.items[i]).join(" · ");
     $("congratsOverlay").classList.remove("hide");}
@@ -249,7 +249,7 @@ $("openHistory").onclick=()=>{renderHistory();$("historyOverlay").classList.remo
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add("hide"));
 ["itemsOverlay","historyOverlay"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)e.target.classList.add("hide");}));
 $("spinBtn").onclick=()=>pickSession(parseInt($("pickCount").value)||1);
-$("resetBtn").onclick=()=>{state.picked=[];rotation=0;$("result").textContent="Spin করতে SPIN চাপুন";renderAll();};
+$("resetBtn").onclick=()=>{state.picked=[];rotation=0;$("resultStatus").textContent="Spin করতে SPIN চাপুন";renderAll();};
 $("addBtn").onclick=()=>{state.items.push("Item "+(state.items.length+1));save();renderAll();
   const inputs=document.querySelectorAll("#items input");inputs[inputs.length-1].focus();inputs[inputs.length-1].select();};
 $("shuffleBtn").onclick=()=>{for(let i=state.items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.items[i],state.items[j]]=[state.items[j],state.items[i]];}
