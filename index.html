@@ -27,8 +27,8 @@ table.hist th{opacity:.85;font-size:12px;text-transform:uppercase;letter-spacing
 .wheelbox{position:relative;width:min(88vw,520px);aspect-ratio:1;margin:6px auto}
 canvas#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 26px 26px rgba(0,0,0,.6)) drop-shadow(0 6px 0 rgba(0,0,0,.45))}
 .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #c9a227;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));z-index:3}
-.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#cbd5e1 70%,#94a3b8);color:#0f172a;font-weight:900;border:6px solid #c9a227;cursor:pointer;font-size:17px;z-index:3;box-shadow:0 10px 0 #7a5f10,0 22px 34px rgba(0,0,0,.55),inset 0 2px 3px #fff}
-.hub:active{transform:translate(-50%,calc(-50% + 6px));box-shadow:0 3px 0 #7a5f10,0 12px 20px rgba(0,0,0,.5)}
+.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:#f8fafc;color:#0f172a;font-weight:900;border:6px solid #c9a227;cursor:pointer;font-size:17px;z-index:3;box-shadow:none;transition:opacity .25s}
+.hub.spinning{opacity:0;pointer-events:none}
 .hub:disabled{opacity:.6;cursor:wait}
 .result{min-height:54px;text-align:center;font-size:22px;font-weight:800;margin:12px 4px 4px;color:#c9a227}
 .result small{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin-top:2px}
@@ -82,7 +82,6 @@ footer a{color:#cbd5e1}
       <div class="row" style="justify-content:center">
         <label for="pickCount">কয়টা pick করবেন?</label>
         <input type="number" id="pickCount" min="1" value="1"/>
-        <button class="btn" id="spinAllBtn">Spin &amp; Pick</button>
         <button class="btn secondary" id="resetBtn">Reset</button>
       </div>
       <div id="pickedBox">
@@ -200,7 +199,7 @@ function renderAll(){renderItems();renderPicked();draw();}
 function spinOnce(){
   return new Promise(resolve=>{
     const p=pool();if(p.length===0||spinning)return resolve(null);
-    spinning=true;ensureAudio();$("spinBtn").disabled=true;$("spinAllBtn").disabled=true;
+    spinning=true;ensureAudio();$("spinBtn").disabled=true;$("spinBtn").classList.add("spinning");
     const n=p.length,seg=2*Math.PI/n;
     const winIdx=crypto.getRandomValues(new Uint32Array(1))[0]%n;
     // pointer at top (-90deg). Segment k centre angle = rotation + k*seg (in canvas terms after -PI/2 offset), want centre at pointer.
@@ -213,7 +212,7 @@ function spinOnce(){
       const x=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-x,4);
       rotation=start+(end-start)*ease;draw();const segIdx=Math.floor(rotation/seg);if(segIdx!==lastSeg){lastSeg=segIdx;tickSound();}
       if(x<1)requestAnimationFrame(frame);
-      else{rotation=end%(2*Math.PI);draw();spinning=false;$("spinBtn").disabled=false;$("spinAllBtn").disabled=false;resolve(p[winIdx]);}
+      else{rotation=end%(2*Math.PI);draw();spinning=false;$("spinBtn").disabled=false;$("spinBtn").classList.remove("spinning");resolve(p[winIdx]);}
     }
     requestAnimationFrame(frame);
   });
@@ -229,13 +228,11 @@ async function pickSession(count){
     history.unshift({time:new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}),result:winner.name,items:spunItems});
     saveHistory();renderHistory();
     state.picked.push(winner.i);
-    $("result").innerHTML=`🎉 ${escapeHtml(winner.name)}<small>Pick ${state.picked.length} সম্পন্ন</small>`;
-    renderAll();
+    draw();renderItems();
     if(k<total-1)await new Promise(r=>setTimeout(r,650));
   }
-  if(state.picked.length>1){
-    $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
-  }
+  renderPicked();
+  $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
   if(state.picked.length){winSound();
     $("congratsWinner").textContent=state.picked.map(i=>state.items[i]).join(" · ");
     $("congratsOverlay").classList.remove("hide");}
@@ -248,7 +245,6 @@ $("openHistory").onclick=()=>{renderHistory();$("historyOverlay").classList.remo
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add("hide"));
 ["itemsOverlay","historyOverlay"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)e.target.classList.add("hide");}));
 $("spinBtn").onclick=()=>pickSession(parseInt($("pickCount").value)||1);
-$("spinAllBtn").onclick=()=>pickSession(parseInt($("pickCount").value)||1);
 $("resetBtn").onclick=()=>{state.picked=[];rotation=0;$("result").textContent="Spin করতে SPIN চাপুন";renderAll();};
 $("addBtn").onclick=()=>{state.items.push("Item "+(state.items.length+1));save();renderAll();
   const inputs=document.querySelectorAll("#items input");inputs[inputs.length-1].focus();inputs[inputs.length-1].select();};
