@@ -49,6 +49,12 @@ h2{margin:2px 0 10px;font-size:18px}
 .install a{display:inline-block;background:#f8fafc;color:#0f172a;font-weight:800;text-decoration:none;border-radius:12px;padding:12px 18px}
 .install p{font-size:12px;opacity:.8;margin:7px 0 0}
 .hide{display:none!important}
+.overlay{position:fixed;inset:0;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.popup{background:#1e293b;border:1px solid rgba(201,162,39,.55);border-radius:22px;padding:30px 26px;text-align:center;max-width:420px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.55);animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.popup .trophy{font-size:54px}
+.popup h2{font-size:28px;margin:8px 0 4px;color:#c9a227}
+.popup .winner{font-size:24px;font-weight:800;margin:10px 0 20px;word-break:break-word}
 footer{text-align:center;opacity:.65;font-size:12px;margin-top:22px}
 footer a{color:#cbd5e1}
 </style>
@@ -102,6 +108,14 @@ footer a{color:#cbd5e1}
   </div>
   <footer>Spin Wheel Picker · <a href="/privacy.html">Privacy</a> · <a href="/delete-account.html">Delete Account</a></footer>
 </div>
+<div class="overlay hide" id="congratsOverlay">
+  <div class="popup">
+    <div class="trophy">🏆</div>
+    <h2>Congratulations!</h2>
+    <div class="winner" id="congratsWinner"></div>
+    <button class="btn" id="congratsOk" style="min-width:140px">OK</button>
+  </div>
+</div>
 <script>
 const COLORS=["#334155","#7c2d12","#14532d","#1e3a5f","#4a044e","#500724","#164e63","#713f12","#134e4a","#7f1d1d","#312e81","#365314","#831843","#0c4a6e","#78350f","#3b0764"];
 const KEY="spin_wheel_picker_v1";
@@ -120,6 +134,15 @@ function renderHistory(){
   $("historyBody").innerHTML=history.length?history.map((h,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap">${escapeHtml(h.time)}</td><td><b>${escapeHtml(h.result)}</b></td><td>${escapeHtml(h.items.join(", "))}</td></tr>`).join(""):'<tr><td colspan="4" class="muted">এখনো কোনো history নেই</td></tr>';
 }
 const $=id=>document.getElementById(id);
+let audioCtx=null;
+function ensureAudio(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}}
+function tickSound(){if(!audioCtx)return;const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="square";o.frequency.value=1400;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);
+  o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.06);}
+function winSound(){if(!audioCtx)return;[523,659,784,1047].forEach((f,i)=>{const t=audioCtx.currentTime+i*.14,
+  o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.34);
+  o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.36);});}
 const canvas=$("wheel"),ctx=canvas.getContext("2d");
 function pool(){return state.items.map((name,i)=>({name,i})).filter(x=>!state.picked.includes(x.i)&&x.name.trim()!=="");}
 function draw(){
@@ -167,7 +190,7 @@ function renderAll(){renderItems();renderPicked();draw();}
 function spinOnce(){
   return new Promise(resolve=>{
     const p=pool();if(p.length===0||spinning)return resolve(null);
-    spinning=true;$("spinBtn").disabled=true;$("spinAllBtn").disabled=true;
+    spinning=true;ensureAudio();$("spinBtn").disabled=true;$("spinAllBtn").disabled=true;
     const n=p.length,seg=2*Math.PI/n;
     const winIdx=crypto.getRandomValues(new Uint32Array(1))[0]%n;
     // pointer at top (-90deg). Segment k centre angle = rotation + k*seg (in canvas terms after -PI/2 offset), want centre at pointer.
@@ -175,10 +198,10 @@ function spinOnce(){
     const turns=(7+Math.floor(Math.random()*3))*2*Math.PI;
     const start=rotation;
     let delta=(targetCentre-start)%(2*Math.PI);if(delta<0)delta+=2*Math.PI;
-    const end=start+turns+delta,dur=7500,t0=performance.now();
+    const end=start+turns+delta,dur=7500,t0=performance.now();let lastSeg=-1;
     function frame(t){
       const x=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-x,4);
-      rotation=start+(end-start)*ease;draw();
+      rotation=start+(end-start)*ease;draw();const segIdx=Math.floor(rotation/seg);if(segIdx!==lastSeg){lastSeg=segIdx;tickSound();}
       if(x<1)requestAnimationFrame(frame);
       else{rotation=end%(2*Math.PI);draw();spinning=false;$("spinBtn").disabled=false;$("spinAllBtn").disabled=false;resolve(p[winIdx]);}
     }
@@ -203,7 +226,12 @@ async function pickSession(count){
   if(state.picked.length>1){
     $("result").innerHTML=`🎉 ${state.picked.map(i=>escapeHtml(state.items[i])).join(" · ")}<small>মোট ${state.picked.length}টা pick সম্পন্ন</small>`;
   }
+  if(state.picked.length){winSound();
+    $("congratsWinner").textContent=state.picked.map(i=>state.items[i]).join(" · ");
+    $("congratsOverlay").classList.remove("hide");}
 }
+$("congratsOk").onclick=()=>$("congratsOverlay").classList.add("hide");
+$("congratsOverlay").addEventListener("click",e=>{if(e.target.id==="congratsOverlay")e.target.classList.add("hide");});
 $("clearHistory").onclick=()=>{if(confirm("History clear করবেন?")){history=[];saveHistory();renderHistory();}};
 $("toggleItems").onclick=()=>{const b=$("itemsBody"),hidden=b.classList.toggle("hide");$("toggleItems").textContent=hidden?"Unhide":"Hide";};
 $("spinBtn").onclick=()=>pickSession(1);
