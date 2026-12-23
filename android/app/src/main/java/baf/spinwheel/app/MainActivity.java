@@ -16,7 +16,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public int getVersionCode(){ return 1; }
         @JavascriptInterface public boolean isNativePlatform(){ return true; }
         @JavascriptInterface public void downloadAndInstall(String url){
-            String full = url.startsWith("http") ? url : "https://spin-wheel-picker.pages.dev" + url;
+            String full = url.startsWith("http") ? url : "https://spinwheel-picker.pages.dev" + url;
             DownloadManager dm=(DownloadManager)getSystemService(Context.DOWNLOAD_SERVICE);
             DownloadManager.Request req=new DownloadManager.Request(Uri.parse(full));
             req.setTitle("Spin Wheel Picker update");
@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(),"SpinWheelDownloader");
         web.setWebViewClient(new WebViewClient());
         setContentView(web);
-        web.loadUrl("https://spin-wheel-picker.pages.dev/");
+        web.loadUrl("https://spinwheel-picker.pages.dev/");
     }
     @Override public void onBackPressed(){ if(web!=null&&web.canGoBack())web.goBack(); else super.onBackPressed(); }
 }
