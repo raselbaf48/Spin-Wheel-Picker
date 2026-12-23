@@ -10,13 +10,13 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#06231b,#0b3d2e 55%,#0e5a41);color:#eafff5;min-height:100vh}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a2e23;background-image:radial-gradient(900px 500px at 50% -10%,#14634a 0%,#0a2e23 60%);color:#eafff5;min-height:100vh}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 14px 40px}
-h1{margin:4px 0 2px;font-size:28px;letter-spacing:.3px}
-.sub{opacity:.85;margin:0 0 16px;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
-@media(max-width:860px){.grid{grid-template-columns:1fr}}
-.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;backdrop-filter:blur(6px)}
+h1{margin:10px 0 2px;font-size:30px;letter-spacing:.2px;text-align:center}
+.sub{opacity:.82;margin:0 0 18px;font-size:14px;text-align:center}
+.grid{display:flex;flex-direction:column;gap:18px}
+
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .wheelbox{position:relative;width:min(88vw,520px);aspect-ratio:1;margin:6px auto}
 canvas#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
 .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #ffd166;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));z-index:3}
@@ -30,7 +30,8 @@ button.btn.secondary{background:rgba(255,255,255,.14);color:#eafff5;border:1px s
 button.btn:disabled{opacity:.5;cursor:not-allowed}
 label{font-size:13px;font-weight:700;opacity:.92}
 input[type=number]{width:74px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font-size:16px;text-align:center}
-.itemrow{display:flex;gap:8px;margin:8px 0;align-items:center}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.itemrow{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:8px 10px}
 .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.7)}
 .itemrow input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font-size:15px;min-width:0}
 .itemrow input.picked{opacity:.45;text-decoration:line-through}
@@ -53,6 +54,15 @@ footer a{color:#c9f5df}
   <p class="sub">Toss-এর মতো spin করে pick করুন — item-এর নাম আর কয়টা pick করবেন, দুটোই change করা যাবে।</p>
   <div class="grid">
     <div class="card">
+      <h2>Item List</h2>
+      <div id="items"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="addBtn">+ Item Add</button>
+        <button class="btn secondary" id="shuffleBtn">Shuffle</button>
+      </div>
+      <p class="muted">নাম edit করলেই wheel update হবে। Pick করা item এই session-এ wheel থেকে বাদ যাবে, Reset চাপলে সব ফিরে আসবে। Item list এই device-এ save থাকে।</p>
+    </div>
+    <div class="card">
       <div class="wheelbox">
         <div class="pointer"></div>
         <canvas id="wheel" width="1040" height="1040"></canvas>
@@ -73,15 +83,6 @@ footer a{color:#c9f5df}
         <a id="installLink" href="#">Install App</a>
         <p>Install চাপলে download শুরু হবে, download শেষ হলে notification/setup-এ tap করে install করুন।</p>
       </div>
-    </div>
-    <div class="card">
-      <h2>Item List</h2>
-      <div id="items"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" id="addBtn">+ Item Add</button>
-        <button class="btn secondary" id="shuffleBtn">Shuffle</button>
-      </div>
-      <p class="muted">নাম edit করলেই wheel update হবে। Pick করা item এই session-এ wheel থেকে বাদ যাবে, Reset চাপলে সব ফিরে আসবে। Item list এই device-এ save থাকে।</p>
     </div>
   </div>
   <footer>Spin Wheel Picker · <a href="/privacy.html">Privacy</a> · <a href="/delete-account.html">Delete Account</a></footer>
