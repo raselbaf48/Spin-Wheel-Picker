@@ -5,6 +5,8 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -13,7 +15,7 @@ import java.io.File;
 public class MainActivity extends Activity {
     private WebView web;
     public class Bridge {
-        @JavascriptInterface public int getVersionCode(){ return 1; }
+        @JavascriptInterface public int getVersionCode(){ return 2; }
         @JavascriptInterface public boolean isNativePlatform(){ return true; }
         @JavascriptInterface public void downloadAndInstall(String url){
             String full = url.startsWith("http") ? url : "https://spinwheel-picker.pages.dev" + url;
@@ -33,6 +35,12 @@ public class MainActivity extends Activity {
         web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
         web.addJavascriptInterface(new Bridge(),"SpinWheelDownloader");
         web.setWebViewClient(new WebViewClient());
+        web.setOnApplyWindowInsetsListener((v,insets)->{
+            int top=insets.getSystemWindowInsetTop();
+            int bottom=insets.getSystemWindowInsetBottom();
+            v.setPadding(0,top,0,bottom);
+            return insets;
+        });
         setContentView(web);
         web.loadUrl("https://spinwheel-picker.pages.dev/");
     }
